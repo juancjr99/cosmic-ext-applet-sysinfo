@@ -1,10 +1,10 @@
 use std::fmt::Debug;
 
 use crate::template::Variable::{
-    AmdGpuTemp, AmdGpuUsage, AmdVramUsage, CpuFrequency, CpuTemp, CpuUsage, DiskRead, DiskUsage,
-    DiskUsed, DiskWrite, DlSpeed, GpuTemp, GpuUsage, IntelGpuTemp, IntelGpuUsage, IntelVramUsage,
-    NpuFrequency, NpuUsage, NvidiaGpuTemp, NvidiaGpuUsage, NvidiaVramUsage, PublicIpv4, PublicIpv6,
-    RamUsage, UlSpeed, VramUsage,
+    AmdGpuTemp, AmdGpuUsage, AmdVramUsage, BatteryPower, CpuFrequency, CpuTemp, CpuUsage, DiskRead,
+    DiskUsage, DiskUsed, DiskWrite, DlSpeed, GpuTemp, GpuUsage, IntelGpuTemp, IntelGpuUsage,
+    IntelVramUsage, NpuFrequency, NpuUsage, NvidiaGpuTemp, NvidiaGpuUsage, NvidiaVramUsage,
+    PublicIpv4, PublicIpv6, RamUsage, UlSpeed, VramUsage,
 };
 
 mod parse;
@@ -45,9 +45,10 @@ pub(crate) enum Variable {
     NvidiaGpuTemp = 23,
     NvidiaGpuUsage = 24,
     NvidiaVramUsage = 25,
+    BatteryPower = 26,
 }
 
-const ALL_VARIABLES: [Variable; 26] = [
+const ALL_VARIABLES: [Variable; 27] = [
     CpuUsage,
     RamUsage,
     CpuTemp,
@@ -74,6 +75,7 @@ const ALL_VARIABLES: [Variable; 26] = [
     NvidiaGpuTemp,
     NvidiaGpuUsage,
     NvidiaVramUsage,
+    BatteryPower,
 ];
 
 impl Variable {
@@ -82,7 +84,7 @@ impl Variable {
     }
 
     /// Every variable, in the order they are offered in the popup.
-    pub(crate) const ALL: [Variable; 26] = ALL_VARIABLES;
+    pub(crate) const ALL: [Variable; 27] = ALL_VARIABLES;
 
     /// The name used in templates, without braces.
     pub(crate) const fn name(self) -> &'static str {
@@ -113,6 +115,7 @@ impl Variable {
             NvidiaGpuTemp => "nvidia_gpu_temp",
             NvidiaGpuUsage => "nvidia_gpu_usage",
             NvidiaVramUsage => "nvidia_vram_usage",
+            BatteryPower => "battery_power",
         }
     }
 
@@ -126,6 +129,7 @@ impl Variable {
             DlSpeed | UlSpeed | PublicIpv4 | PublicIpv6 => Category::Network,
             DiskRead | DiskWrite | DiskUsed | DiskUsage => Category::Disk,
             NpuUsage | NpuFrequency => Category::Npu,
+            BatteryPower => Category::Power,
         }
     }
 
@@ -161,16 +165,18 @@ pub(crate) enum Category {
     Network,
     Disk,
     Npu,
+    Power,
 }
 
 impl Category {
-    pub(crate) const ALL: [Category; 6] = [
+    pub(crate) const ALL: [Category; 7] = [
         Category::Cpu,
         Category::Memory,
         Category::Gpu,
         Category::Network,
         Category::Disk,
         Category::Npu,
+        Category::Power,
     ];
 }
 

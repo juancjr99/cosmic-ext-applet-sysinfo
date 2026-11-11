@@ -22,6 +22,7 @@
 - **Per-vendor GPU metrics** - on systems with several GPUs (e.g. a laptop with an integrated AMD/Intel GPU and a discrete NVIDIA one), show each GPU separately. A runtime-suspended NVIDIA GPU is reported as idle without querying `nvidia-smi`, and an idle one is queried less often, so the applet does not keep it awake
 - **NPU usage** - reads from sysfs (`npu_busy_time_us`) and calculates the NPU utilization.
 - **NPU frequency** - reads from sysfs (`npu_current_frequency_mhz`).
+- **Battery power** - power flowing into or out of the battery in W, read from sysfs (`power_now`, or `current_now` × `voltage_now`)
 - **Public IPv4 / IPv6** - fetches your public IP addresses over HTTPS from [icanhazip.com](https://icanhazip.com), cached for 5 minutes
 - **Colour-coded values** - metrics change colour (normal → yellow → red) based on severity using COSMIC theme colours
 
@@ -69,6 +70,7 @@ CPU {cpu_usage} RAM {ram_usage} ↓{dl_speed}M/s ↑{ul_speed}M/s
 | `{disk_write}` | Write activity of all disks in MB/s (1 decimal) | `10.8` |
 | `{disk_used}` | Used space of all disks in GB | `195.2GB` |
 | `{disk_usage}` | Used space of all disks % | `65%` |
+| `{battery_power}` | Battery power in W: `+` (green) while charging, `-` (yellow) while discharging | `-12.3W` |
 
 When a sensor is not available, it shows `--` (e.g. `--°C`, `--%`).
 
@@ -81,6 +83,7 @@ CPU {cpu_usage} | AMD {amd_gpu_usage} {amd_gpu_temp} | NVIDIA {nvidia_gpu_usage}
 ```
 
 With several GPUs from the same vendor, the busiest and hottest values among them are shown (only the first GPU for NVIDIA). While an NVIDIA GPU is runtime-suspended, its usage and VRAM usage show `0%` and its temperature `--°C`. While it is idle, `nvidia-smi` is only queried every 30 seconds, so that the GPU can be suspended: values may then take up to 30 seconds to update once it gets busy.
+`{battery_power}` shows `0.0W` while the battery is neither charging nor discharging, e.g. when it is full on AC, and `--W` on systems without a battery. It is the power of the battery, not of the whole system: while on AC, the power drawn from the charger is not included. With several batteries, their power is added up.
 
 Use `{{` and `}}` for literal braces in your template.
 

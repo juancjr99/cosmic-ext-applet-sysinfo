@@ -159,6 +159,7 @@ fn category_label(category: Category) -> String {
         Category::Network => fl!("category-network"),
         Category::Disk => fl!("category-disk"),
         Category::Npu => fl!("category-npu"),
+        Category::Power => fl!("category-power"),
     }
 }
 

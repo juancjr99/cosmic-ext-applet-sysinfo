@@ -18,4 +18,5 @@ category-gpu = GPU
 category-network = Network
 category-disk = Disk
 category-npu = NPU
+category-power = Power
 open-monitor-menu-item = Open COSMIC Monitor

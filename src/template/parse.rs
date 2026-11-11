@@ -130,6 +130,7 @@ mod test {
                 "public_ips",
                 parse("IPv4 {pub_ipv4} | IPv6 {pub_ipv6}")
             );
+            insta::assert_debug_snapshot!("battery", parse("BAT {battery_power}"));
             insta::assert_debug_snapshot!(
                 "mixed_with_ips",
                 parse("CPU {cpu_usage} | {pub_ipv4}")

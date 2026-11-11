@@ -123,6 +123,7 @@ impl Variable {
                 Some(s) => (format!("{s:4.1}GB").into(), None),
                 None => ("-.-".into(), None),
             },
+            Variable::BatteryPower => (battery_power(data.battery_power).into(), None),
             Variable::DiskUsage => match data.disks.usage {
                 Some(s) => (
                     format!("{s:>2}%").into(),
@@ -131,6 +132,17 @@ impl Variable {
                 None => ("--%".into(), None),
             },
         }
+    }
+}
+
+/// Battery power with its direction, e.g. `+25.1W` while charging, `-12.3W` while
+/// discharging and `0.0W` while neither.
+fn battery_power(watts: Option<f64>) -> String {
+    match watts {
+        // don't show `-0.0W` or `+0.0W` for a battery that is barely in use
+        Some(w) if w.abs() < 0.05 => format!("{:>5.1}W", 0.0),
+        Some(w) => format!("{w:>+5.1}W"),
+        None => "--W".to_owned(),
     }
 }
 
@@ -162,6 +174,17 @@ mod test {
         warn: Color::from_rgb(1.0, 1.0, 0.0),
         critical: Color::from_rgb(1.0, 0.0, 0.0),
     };
+
+    #[test]
+    fn battery_power_format() {
+        assert_eq!(battery_power(None), "--W");
+        assert_eq!(battery_power(Some(0.0)), "  0.0W");
+        assert_eq!(battery_power(Some(-0.01)), "  0.0W");
+        assert_eq!(battery_power(Some(-12.345)), "-12.3W");
+        assert_eq!(battery_power(Some(-5.06)), " -5.1W");
+        assert_eq!(battery_power(Some(25.0)), "+25.0W");
+        assert_eq!(battery_power(Some(100.0)), "+100.0W");
+    }
 
     #[test]
     fn gpu_temp_format_and_thresholds() {

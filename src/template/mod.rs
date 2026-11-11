@@ -1,8 +1,8 @@
 use std::fmt::Debug;
 
 use crate::template::Variable::{
-    AmdGpuTemp, AmdGpuUsage, AmdVramUsage, CpuTemp, CpuUsage, DiskRead, DiskUsage, DiskUsed,
-    DiskWrite, DlSpeed, GpuTemp, GpuUsage, IntelGpuTemp, IntelGpuUsage, IntelVramUsage,
+    AmdGpuTemp, AmdGpuUsage, AmdVramUsage, BatteryPower, CpuTemp, CpuUsage, DiskRead, DiskUsage,
+    DiskUsed, DiskWrite, DlSpeed, GpuTemp, GpuUsage, IntelGpuTemp, IntelGpuUsage, IntelVramUsage,
     NpuFrequency, NpuUsage, NvidiaGpuTemp, NvidiaGpuUsage, NvidiaVramUsage, PublicIpv4, PublicIpv6,
     RamUsage, UlSpeed, VramUsage,
 };
@@ -44,9 +44,10 @@ pub(crate) enum Variable {
     NvidiaGpuTemp = 22,
     NvidiaGpuUsage = 23,
     NvidiaVramUsage = 24,
+    BatteryPower = 25,
 }
 
-const ALL_VARIABLES: [Variable; 25] = [
+const ALL_VARIABLES: [Variable; 26] = [
     CpuUsage,
     RamUsage,
     CpuTemp,
@@ -72,6 +73,7 @@ const ALL_VARIABLES: [Variable; 25] = [
     NvidiaGpuTemp,
     NvidiaGpuUsage,
     NvidiaVramUsage,
+    BatteryPower,
 ];
 
 impl Variable {
@@ -80,7 +82,7 @@ impl Variable {
     }
 
     /// Every variable, in the order they are offered in the popup.
-    pub(crate) const ALL: [Variable; 25] = ALL_VARIABLES;
+    pub(crate) const ALL: [Variable; 26] = ALL_VARIABLES;
 
     /// The name used in templates, without braces.
     pub(crate) const fn name(self) -> &'static str {
@@ -110,6 +112,7 @@ impl Variable {
             NvidiaGpuTemp => "nvidia_gpu_temp",
             NvidiaGpuUsage => "nvidia_gpu_usage",
             NvidiaVramUsage => "nvidia_vram_usage",
+            BatteryPower => "battery_power",
         }
     }
 
@@ -123,6 +126,7 @@ impl Variable {
             DlSpeed | UlSpeed | PublicIpv4 | PublicIpv6 => Category::Network,
             DiskRead | DiskWrite | DiskUsed | DiskUsage => Category::Disk,
             NpuUsage | NpuFrequency => Category::Npu,
+            BatteryPower => Category::Power,
         }
     }
 
@@ -158,16 +162,18 @@ pub(crate) enum Category {
     Network,
     Disk,
     Npu,
+    Power,
 }
 
 impl Category {
-    pub(crate) const ALL: [Category; 6] = [
+    pub(crate) const ALL: [Category; 7] = [
         Category::Cpu,
         Category::Memory,
         Category::Gpu,
         Category::Network,
         Category::Disk,
         Category::Npu,
+        Category::Power,
     ];
 }
 

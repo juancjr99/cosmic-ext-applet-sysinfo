@@ -1,8 +1,10 @@
 use std::fmt::Debug;
 
 use crate::template::Variable::{
-    CpuFrequency, CpuTemp, CpuUsage, DiskRead, DiskUsage, DiskUsed, DiskWrite, DlSpeed, GpuTemp,
-    GpuUsage, NpuFrequency, NpuUsage, PublicIpv4, PublicIpv6, RamUsage, UlSpeed, VramUsage,
+    AmdGpuTemp, AmdGpuUsage, AmdVramUsage, CpuFrequency, CpuTemp, CpuUsage, DiskRead, DiskUsage,
+    DiskUsed, DiskWrite, DlSpeed, GpuTemp, GpuUsage, IntelGpuTemp, IntelGpuUsage, IntelVramUsage,
+    NpuFrequency, NpuUsage, NvidiaGpuTemp, NvidiaGpuUsage, NvidiaVramUsage, PublicIpv4, PublicIpv6,
+    RamUsage, UlSpeed, VramUsage,
 };
 
 mod parse;
@@ -34,9 +36,18 @@ pub(crate) enum Variable {
     DiskUsed = 14,
     DiskUsage = 15,
     CpuFrequency = 16,
+    AmdGpuTemp = 17,
+    AmdGpuUsage = 18,
+    AmdVramUsage = 19,
+    IntelGpuTemp = 20,
+    IntelGpuUsage = 21,
+    IntelVramUsage = 22,
+    NvidiaGpuTemp = 23,
+    NvidiaGpuUsage = 24,
+    NvidiaVramUsage = 25,
 }
 
-const ALL_VARIABLES: [Variable; 17] = [
+const ALL_VARIABLES: [Variable; 26] = [
     CpuUsage,
     RamUsage,
     CpuTemp,
@@ -54,6 +65,15 @@ const ALL_VARIABLES: [Variable; 17] = [
     DiskUsed,
     DiskUsage,
     CpuFrequency,
+    AmdGpuTemp,
+    AmdGpuUsage,
+    AmdVramUsage,
+    IntelGpuTemp,
+    IntelGpuUsage,
+    IntelVramUsage,
+    NvidiaGpuTemp,
+    NvidiaGpuUsage,
+    NvidiaVramUsage,
 ];
 
 impl Variable {
@@ -106,6 +126,15 @@ impl Debug for Requires {
                 DiskUsed => "disk_used",
                 DiskUsage => "disk_usage",
                 CpuFrequency => "cpu_frequency",
+                AmdGpuTemp => "amd_gpu_temp",
+                AmdGpuUsage => "amd_gpu_usage",
+                AmdVramUsage => "amd_vram_usage",
+                IntelGpuTemp => "intel_gpu_temp",
+                IntelGpuUsage => "intel_gpu_usage",
+                IntelVramUsage => "intel_vram_usage",
+                NvidiaGpuTemp => "nvidia_gpu_temp",
+                NvidiaGpuUsage => "nvidia_gpu_usage",
+                NvidiaVramUsage => "nvidia_vram_usage",
             })
             .collect();
 

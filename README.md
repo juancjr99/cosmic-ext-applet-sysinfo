@@ -67,6 +67,7 @@ CPU {cpu_usage} RAM {ram_usage} ↓{dl_speed}M/s ↑{ul_speed}M/s
 | `{disk_write}` | Write activity of all disks in MB/s (2 decimals) | `10.82` |
 | `{disk_used}` | Used space of all disks in GB | `195.2GB` |
 | `{disk_usage}` | Used space of all disks % | `65%` |
+| `{battery_power}` | Battery power in W: `+` (green) while charging, `-` (yellow) while discharging | `-12.3W` |
 
 When a sensor is not available, it shows `--` (e.g. `--°C`, `--%`).
 

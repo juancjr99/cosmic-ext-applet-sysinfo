@@ -17,14 +17,15 @@ pub(crate) struct AppletColor {
 
 impl AppletColor {
     pub(crate) fn new() -> Self {
-        let theme = cosmic::theme::active();
-        let cosmic = theme.cosmic();
+        Self::from_theme(cosmic::theme::active().cosmic())
+    }
 
+    fn from_theme(theme: &cosmic::cosmic_theme::Theme) -> Self {
         Self {
-            warn: cosmic.palette.accent_yellow.into(),
-            critical: cosmic.palette.accent_red.into(),
+            warn: theme.palette.accent_yellow.into(),
+            critical: theme.palette.accent_red.into(),
             // the palette's green is tuned for both light and dark themes
-            charging: cosmic.palette.accent_green.into(),
+            charging: theme.palette.accent_green.into(),
         }
     }
 
@@ -66,14 +67,41 @@ mod tests {
         (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
     }
 
-    #[test]
-    fn charging_colour_is_readable_in_light_and_dark_themes() {
-        for theme in [Theme::light_default(), Theme::dark_default()] {
-            let charging: Color = theme.palette.accent_green.into();
-            let background: Color = theme.bg_color().into();
-            // WCAG AA asks for at least 4.5:1 for normal text
-            let ratio = contrast_ratio(charging, background);
-            assert!(ratio >= 4.5, "contrast {ratio:.2} in {}", theme.name);
+    fn assert_readable(theme: &Theme) {
+        let colors = AppletColor::from_theme(theme);
+        let background: Color = theme.bg_color().into();
+
+        // WCAG AA asks for at least 4.5:1 for normal text.
+        for (name, color) in [
+            ("warn", colors.warn),
+            ("critical", colors.critical),
+            ("charging", colors.charging),
+        ] {
+            let ratio = contrast_ratio(color, background);
+            assert!(
+                ratio >= 4.5,
+                "{name} colour {color:?} has contrast {ratio:.2} on {background:?} in {}",
+                theme.name
+            );
         }
+        assert_ne!(colors.warn, colors.critical, "in {}", theme.name);
+    }
+
+    #[test]
+    fn colours_are_readable_in_light_theme() {
+        assert_readable(&Theme::light_default());
+    }
+
+    #[test]
+    fn colours_are_readable_in_dark_theme() {
+        assert_readable(&Theme::dark_default());
+    }
+
+    #[test]
+    fn threshold_picks_colour_by_severity() {
+        let colors = AppletColor::from_theme(&Theme::dark_default());
+        assert_eq!(colors.threshold(10.0, 50.0, 80.0), None);
+        assert_eq!(colors.threshold(50.0, 50.0, 80.0), Some(colors.warn));
+        assert_eq!(colors.threshold(80.0, 50.0, 80.0), Some(colors.critical));
     }
 }
